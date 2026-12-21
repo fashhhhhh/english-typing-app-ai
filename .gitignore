@@ -1,0 +1,17 @@
+node_modules/
+dist/
+dist-desktop/
+build-res/
+temp/
+tools/
+*.local
+.env
+.env.*
+!.env.example
+.codebuddy/
+.playwright-cli/
+temp-*
+
+# Local project notes and personal application materials
+docs/resume/
+docs/ai/

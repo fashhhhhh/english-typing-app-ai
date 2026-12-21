@@ -1,0 +1,122 @@
+[
+  {
+    "id": "E01",
+    "status": "ok",
+    "answer": 1,
+    "note": "approve a loan 指银行批准贷款"
+  },
+  {
+    "id": "E02",
+    "status": "ok",
+    "answer": 2,
+    "note": "信封上的家庭地址"
+  },
+  {
+    "id": "E03",
+    "status": "ok",
+    "answer": 1,
+    "note": "季节关系，注意大小写"
+  },
+  {
+    "id": "E04",
+    "status": "skip",
+    "answer": null,
+    "note": "图片内容未给出，两种名词都可能"
+  },
+  {
+    "id": "E05",
+    "status": "ok",
+    "answer": 1,
+    "note": "获文学奖的是作品"
+  },
+  {
+    "id": "E06",
+    "status": "ok",
+    "answer": 1,
+    "note": "形容词修饰 job"
+  },
+  {
+    "id": "E07",
+    "status": "ok",
+    "answer": 0,
+    "note": "river 提示地点"
+  },
+  {
+    "id": "E08",
+    "status": "ok",
+    "answer": 0,
+    "note": "形容词修饰 key"
+  },
+  {
+    "id": "E09",
+    "status": "skip",
+    "answer": null,
+    "note": "无其他上下文时地点不唯一"
+  },
+  {
+    "id": "E10",
+    "status": "ok",
+    "answer": 2,
+    "note": "祈使句中是动词"
+  },
+  {
+    "id": "E11",
+    "status": "ok",
+    "answer": 2,
+    "note": "natural spring 涌出水"
+  },
+  {
+    "id": "E12",
+    "status": "ok",
+    "answer": 0,
+    "note": "船顺流而下"
+  },
+  {
+    "id": "E13",
+    "status": "ok",
+    "answer": 0,
+    "note": "battery 和 cable 限定义项"
+  },
+  {
+    "id": "E14",
+    "status": "ok",
+    "answer": 2,
+    "note": "预计到达"
+  },
+  {
+    "id": "E15",
+    "status": "skip",
+    "answer": null,
+    "note": "应为重量轻，候选中没有"
+  },
+  {
+    "id": "E16",
+    "status": "ok",
+    "answer": 2,
+    "note": "extra charge for delivery 表示配送附加费"
+  },
+  {
+    "id": "E17",
+    "status": "ok",
+    "answer": 1,
+    "note": "spare a minute 表示抽出时间"
+  },
+  {
+    "id": "E18",
+    "status": "skip",
+    "answer": null,
+    "note": "比赛义缺失"
+  },
+  {
+    "id": "E19",
+    "status": "ok",
+    "answer": 0,
+    "note": "处理问题，动词"
+  },
+  {
+    "id": "E20",
+    "status": "ok",
+    "answer": 1,
+    "note": "paid 限定为名词，停车处罚"
+  }
+]

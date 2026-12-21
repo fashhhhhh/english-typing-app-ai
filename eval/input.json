@@ -1,0 +1,202 @@
+[
+  {
+    "id": "E01",
+    "sentence": "The bank approved her loan for a small business.",
+    "target": "bank",
+    "options": [
+      "长凳",
+      "银行",
+      "河岸"
+    ]
+  },
+  {
+    "id": "E02",
+    "sentence": "Write your home address on the envelope.",
+    "target": "address",
+    "options": [
+      "着手解决",
+      "称呼",
+      "地址"
+    ]
+  },
+  {
+    "id": "E03",
+    "sentence": "Spring comes after winter.",
+    "target": "Spring",
+    "options": [
+      "弹簧",
+      "春天",
+      "泉水"
+    ]
+  },
+  {
+    "id": "E04",
+    "sentence": "They showed me a picture of a bat.",
+    "target": "bat",
+    "options": [
+      "棒球棒",
+      "蝙蝠",
+      "挥击"
+    ]
+  },
+  {
+    "id": "E05",
+    "sentence": "His book won the prize for best novel.",
+    "target": "book",
+    "options": [
+      "预订",
+      "书籍",
+      "登记"
+    ]
+  },
+  {
+    "id": "E06",
+    "sentence": "My current job requires a lot of travel.",
+    "target": "current",
+    "options": [
+      "电流",
+      "目前的",
+      "潮流"
+    ]
+  },
+  {
+    "id": "E07",
+    "sentence": "We sat on the river bank and watched the boats.",
+    "target": "bank",
+    "options": [
+      "河岸",
+      "银行",
+      "一排开关"
+    ]
+  },
+  {
+    "id": "E08",
+    "sentence": "Please keep a spare key in a safe place.",
+    "target": "spare",
+    "options": [
+      "备用的",
+      "抽出时间",
+      "饶恕"
+    ]
+  },
+  {
+    "id": "E09",
+    "sentence": "We went to the bank.",
+    "target": "bank",
+    "options": [
+      "银行",
+      "河岸",
+      "飞行时倾斜"
+    ]
+  },
+  {
+    "id": "E10",
+    "sentence": "Please book a seat on the next train.",
+    "target": "book",
+    "options": [
+      "记录簿",
+      "书本",
+      "预订"
+    ]
+  },
+  {
+    "id": "E11",
+    "sentence": "Clean water flows out of a natural spring.",
+    "target": "spring",
+    "options": [
+      "春天",
+      "弹簧",
+      "泉水"
+    ]
+  },
+  {
+    "id": "E12",
+    "sentence": "The current carried our boat downstream.",
+    "target": "current",
+    "options": [
+      "水流",
+      "当前的",
+      "电流"
+    ]
+  },
+  {
+    "id": "E13",
+    "sentence": "The battery will charge faster with this cable.",
+    "target": "charge",
+    "options": [
+      "充电",
+      "指控",
+      "收费"
+    ]
+  },
+  {
+    "id": "E14",
+    "sentence": "The train is due to arrive at noon.",
+    "target": "due",
+    "options": [
+      "到期应付的",
+      "因为",
+      "预计的"
+    ]
+  },
+  {
+    "id": "E15",
+    "sentence": "The bag was light enough for a child to carry.",
+    "target": "light",
+    "options": [
+      "光线",
+      "点燃",
+      "浅色的"
+    ]
+  },
+  {
+    "id": "E16",
+    "sentence": "There is an extra charge for same-day delivery.",
+    "target": "charge",
+    "options": [
+      "指控",
+      "电荷",
+      "费用"
+    ]
+  },
+  {
+    "id": "E17",
+    "sentence": "Could you spare a minute to read this?",
+    "target": "spare",
+    "options": [
+      "多余的",
+      "抽出",
+      "备用零件"
+    ]
+  },
+  {
+    "id": "E18",
+    "sentence": "The two teams will meet for a football match.",
+    "target": "match",
+    "options": [
+      "火柴",
+      "配对",
+      "相称的人"
+    ]
+  },
+  {
+    "id": "E19",
+    "sentence": "Please address the main problem in your report.",
+    "target": "address",
+    "options": [
+      "处理",
+      "地址",
+      "演讲"
+    ]
+  },
+  {
+    "id": "E20",
+    "sentence": "He paid a fine for parking in the wrong place.",
+    "target": "fine",
+    "options": [
+      "优质的",
+      "罚款",
+      "细微的"
+    ]
+  }
+]

@@ -1,0 +1,255 @@
+[
+  {
+    "id": "D01",
+    "articleId": "after-twenty-years",
+    "paragraph": 7,
+    "sentence": "The man in the doorway struck a match and lit his cigar.",
+    "target": "match",
+    "lemma": "match",
+    "senseKey": "match:n:firestick",
+    "options": [
+      "比赛",
+      "火柴",
+      "对手"
+    ],
+    "status": "ok",
+    "answer": 1,
+    "evidence": "struck a match",
+    "why": "strike a match 表示划火柴，后面点燃雪茄也说明了用途。",
+    "gap": "She struck a ___ to light the candle.",
+    "hintZh": "她划了一根火柴来点蜡烛。",
+    "retentionGap": "He took the last ___ out of the box and struck it."
+  },
+  {
+    "id": "D02",
+    "articleId": "after-twenty-years",
+    "paragraph": 7,
+    "sentence": "The light showed a pale, square-jawed face with keen eyes, and a little white scar near his right eyebrow.",
+    "target": "light",
+    "lemma": "light",
+    "senseKey": "light:n:illumination",
+    "options": [
+      "轻的",
+      "点燃",
+      "光亮"
+    ],
+    "status": "ok",
+    "answer": 2,
+    "evidence": "The light showed",
+    "why": "light 前有 the，在句中作主语，火光照出了脸。",
+    "gap": "A beam of ___ came through the window.",
+    "hintZh": "一束光从窗户照了进来。",
+    "retentionGap": "The room was dark until a ray of ___ came through the door."
+  },
+  {
+    "id": "D03",
+    "articleId": "after-twenty-years",
+    "paragraph": 39,
+    "sentence": "When you struck the match to light your cigar I saw it was the face of the man wanted in Chicago.",
+    "target": "light",
+    "lemma": "light",
+    "senseKey": "light:v:ignite",
+    "options": [
+      "点燃",
+      "轻的",
+      "光线"
+    ],
+    "status": "ok",
+    "answer": 0,
+    "evidence": "to light your cigar",
+    "why": "to 后接动词，light your cigar 表示点燃雪茄。",
+    "gap": "Please ___ the candles before dinner.",
+    "hintZh": "请在晚饭前点燃蜡烛。",
+    "retentionGap": "We used a match to ___ the campfire."
+  },
+  {
+    "id": "D04",
+    "articleId": "after-twenty-years",
+    "paragraph": 22,
+    "sentence": "There was now a fine, cold drizzle falling, and the wind had risen from its uncertain puffs into a steady blow.",
+    "target": "fine",
+    "lemma": "fine",
+    "senseKey": "fine:adj:thin",
+    "options": [
+      "优质的",
+      "罚款",
+      "细密的"
+    ],
+    "status": "ok",
+    "answer": 2,
+    "evidence": "fine, cold drizzle",
+    "why": "fine 和 cold 一同形容细雨，强调雨丝细密。",
+    "gap": "A ___ mist covered the lake at dawn.",
+    "hintZh": "黎明时湖面笼着一层细薄的雾。",
+    "retentionGap": "Grind the sugar into a ___ powder before mixing it in."
+  },
+  {
+    "id": "D05",
+    "articleId": "after-twenty-years",
+    "paragraph": 37,
+    "sentence": "Now, before we go to the station here's a note I was asked to hand you.",
+    "target": "hand",
+    "lemma": "hand",
+    "senseKey": "hand:v:pass",
+    "options": [
+      "手掌",
+      "递给",
+      "指针"
+    ],
+    "status": "ok",
+    "answer": 1,
+    "evidence": "to hand you",
+    "why": "to 后面需要动词，意思是把便条递给对方。",
+    "gap": "Could you ___ me the blue folder?",
+    "hintZh": "请把那个蓝色文件夹递给我。",
+    "retentionGap": "Please ___ your boarding pass to the clerk."
+  },
+  {
+    "id": "D06",
+    "articleId": "after-twenty-years",
+    "paragraph": 38,
+    "sentence": "His hand was steady when he began to read, but it trembled a little by the time he had finished.",
+    "target": "hand",
+    "lemma": "hand",
+    "senseKey": "hand:n:body",
+    "options": [
+      "手",
+      "雇工",
+      "递交"
+    ],
+    "status": "ok",
+    "answer": 0,
+    "evidence": "His hand was steady",
+    "why": "读信时先稳后抖的是手。",
+    "gap": "She held the ticket in her left ___.",
+    "hintZh": "她左手拿着票。",
+    "retentionGap": "He raised his right ___ to ask a question."
+  },
+  {
+    "id": "D07",
+    "articleId": "after-twenty-years",
+    "paragraph": 4,
+    "sentence": "When about midway of a certain block the policeman suddenly slowed his walk.",
+    "target": "block",
+    "lemma": "block",
+    "senseKey": "block:n:street",
+    "options": [
+      "木块",
+      "街区",
+      "阻止"
+    ],
+    "status": "ok",
+    "answer": 1,
+    "evidence": "midway of a certain block",
+    "why": "警察在街上行走，此处指两个街口之间的一段街区。",
+    "gap": "The cafe is one ___ north of the station.",
+    "hintZh": "咖啡店在车站往北一个街区。",
+    "retentionGap": "After walking around the ___ twice, we found the shop."
+  },
+  {
+    "id": "D08",
+    "articleId": "after-twenty-years",
+    "paragraph": 18,
+    "sentence": "The policeman twirled his club and took a step or two.",
+    "target": "club",
+    "lemma": "club",
+    "senseKey": "club:n:baton",
+    "options": [
+      "俱乐部",
+      "梅花牌",
+      "警棍"
+    ],
+    "status": "ok",
+    "answer": 2,
+    "evidence": "twirled his club",
+    "why": "警察手里转动的是警棍。",
+    "gap": "The guard carried a wooden ___ on his belt.",
+    "hintZh": "保安腰带上挂着一根木棍。",
+    "retentionGap": "The officer raised his ___ but did not strike anyone."
+  },
+  {
+    "id": "D09",
+    "articleId": "the-lion-and-the-mouse",
+    "paragraph": 4,
+    "sentence": "But he was kind, so he let the Mouse go.",
+    "target": "kind",
+    "lemma": "kind",
+    "senseKey": "kind:adj:benevolent",
+    "options": [
+      "善良的",
+      "种类",
+      "有点儿"
+    ],
+    "status": "ok",
+    "answer": 0,
+    "evidence": "he was kind",
+    "why": "狮子放走了老鼠，这里的 kind 描述性格。",
+    "gap": "It was ___ of you to help me.",
+    "hintZh": "你愿意帮我，真是太好了。",
+    "retentionGap": "The nurse was always ___ to the children in her care."
+  },
+  {
+    "id": "D10",
+    "articleId": "the-lion-and-the-mouse",
+    "paragraph": 5,
+    "sentence": "A few days later, the Lion was caught in a net.",
+    "target": "net",
+    "lemma": "net",
+    "senseKey": "net:n:mesh",
+    "options": [
+      "净额",
+      "捕捉用的网",
+      "净赚"
+    ],
+    "status": "ok",
+    "answer": 1,
+    "evidence": "caught in a net",
+    "why": "狮子被困住了，这里指用来捕捉动物的网。",
+    "gap": "The fisherman threw his ___ into the sea.",
+    "hintZh": "渔夫把网撒进海里。",
+    "retentionGap": "The bird was trapped in a ___ made of thin rope."
+  },
+  {
+    "id": "D11",
+    "articleId": "the-lion-and-the-mouse",
+    "paragraph": 8,
+    "sentence": "The Lion was free, and the two of them became good friends.",
+    "target": "free",
+    "lemma": "free",
+    "senseKey": "free:adj:released",
+    "options": [
+      "免费的",
+      "空闲的",
+      "脱困的"
+    ],
+    "status": "ok",
+    "answer": 2,
+    "evidence": "The Lion was free",
+    "why": "结合老鼠咬断绳子的情节，狮子已经摆脱束缚。",
+    "gap": "Once the gate opened, the birds were ___.",
+    "hintZh": "门一打开，小鸟就自由了。",
+    "retentionGap": "After hours in the trap, the fox was finally ___ to run away.",
+    "contextBefore": "The little Mouse heard him. She ran to the net and began to bite the ropes with her sharp teeth. One by one, the ropes broke."
+  },
+  {
+    "id": "D12",
+    "articleId": "walden-simplicity",
+    "paragraph": 1,
+    "sentence": "I went to the woods because I wished to live deliberately, to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived.",
+    "target": "live",
+    "lemma": "live",
+    "senseKey": "live:v:reside",
+    "options": [
+      "生活",
+      "现场直播的",
+      "带电的"
+    ],
+    "status": "ok",
+    "answer": 0,
+    "evidence": "wished to live deliberately",
+    "why": "wish to 后接动词，这里指有意识地生活。",
+    "gap": "They decided to ___ near the university.",
+    "hintZh": "他们决定住在大学附近。",
+    "retentionGap": "Many students choose to ___ on campus during their first year."
+  }
+]

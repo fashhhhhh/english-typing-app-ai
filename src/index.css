@@ -1,0 +1,360 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  /* 移动端：去掉点击高亮闪烁、禁用双击缩放，接近原生应用手感 */
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  overscroll-behavior-y: none;
+}
+
+body {
+  @apply bg-slate-50 text-ink antialiased;
+}
+
+::selection {
+  @apply bg-primary/20;
+}
+
+:root {
+  --ui-canvas: #f4f6fb;
+  --ui-surface: #ffffff;
+  --ui-subtle: #f1f4fa;
+  --ui-hover: #e8eef9;
+  --ui-border: #dce4f1;
+  --ui-ink: #15233c;
+  --ui-muted: #50617c;
+  --ui-accent: #264ccc;
+  --ui-accent-soft: #ebefff;
+  --ui-focus: #325edf;
+  --ui-action: #3154d9;
+  --ui-action-hover: #193ba3;
+  --ui-success: #15734c;
+  --ui-error: #b52f46;
+  --ui-error-soft: #fff0f2;
+  --ui-shadow: 0 2px 4px rgb(26 50 98 / 3%), 0 9px 28px -16px rgb(26 50 98 / 14%);
+}
+
+.dark {
+  --ui-canvas: #0e1628;
+  --ui-surface: #151f34;
+  --ui-subtle: #1b2841;
+  --ui-hover: #253553;
+  --ui-border: #2d3c58;
+  --ui-ink: #edf3ff;
+  --ui-muted: #aab9d4;
+  --ui-accent: #b0c4ff;
+  --ui-accent-soft: #253657;
+  --ui-focus: #9eb8ff;
+  --ui-action: #3459c8;
+  --ui-action-hover: #4166d2;
+  --ui-success: #78dfa9;
+  --ui-error: #ffa5b2;
+  --ui-error-soft: #3b2436;
+  --ui-shadow: 0 2px 4px rgb(0 0 0 / 12%), 0 18px 44px -26px rgb(0 0 0 / 54%);
+}
+
+@layer components {
+  .study-wrap {
+    @apply mx-auto grid max-w-3xl gap-5 px-3 py-3 text-ui-ink sm:px-5 sm:py-8;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
+  }
+
+  .study-input {
+    @apply mt-1 block min-h-11 w-full min-w-0 rounded-xl border border-ui-border bg-ui-surface px-3 py-2 text-base text-ui-ink;
+  }
+
+  .study-choice {
+    @apply flex min-h-14 flex-wrap items-center justify-center gap-2 rounded-xl border p-2 font-medium;
+  }
+
+  .study-choice:enabled:hover { @apply border-ui-accent bg-ui-accent-soft; }
+  .study-choice small { @apply rounded-md bg-ui-subtle px-2 py-0.5; }
+  .study-score { @apply grid grid-cols-3 divide-x divide-ui-border rounded-2xl bg-ui-accent-soft py-4 text-center text-sm text-ui-muted; }
+  .study-score dd { @apply mt-1 text-lg font-semibold tabular-nums text-ui-accent; }
+  .study-wrap :is(label, form, section, div) { min-width: 0; }
+  .study-wrap summary { @apply cursor-pointer py-2; }
+  .study-wrap:has([data-keyboard-open=true]) { padding-bottom: 65vh; }
+  .ui-card {
+    @apply rounded-2xl border border-ui-border bg-ui-surface;
+    box-shadow: var(--ui-shadow);
+  }
+
+  .ui-control {
+    @apply inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-transparent px-3 text-sm font-medium text-ui-muted motion-safe:transition-colors;
+  }
+
+  .ui-control:not(:disabled) {
+    cursor: pointer;
+  }
+
+  .ui-control:enabled:hover {
+    background-color: var(--ui-hover);
+    color: var(--ui-ink);
+  }
+
+  .ui-control[aria-pressed='true'] {
+    @apply bg-ui-accent-soft text-ui-accent;
+  }
+
+  .ui-control:disabled {
+    opacity: 0.5;
+  }
+
+  .ui-control-outline {
+    @apply border-ui-border bg-ui-surface text-ui-ink;
+  }
+
+  .ui-control-primary {
+    background-color: var(--ui-action);
+    color: #fff;
+  }
+
+  .ui-control-primary:enabled:hover {
+    background-color: var(--ui-action-hover);
+    color: #fff;
+  }
+
+  .ui-icon-control {
+    @apply w-11 px-0;
+  }
+}
+
+.practice-word-card {
+  border-radius: 1.5rem;
+}
+
+.app-view:has([data-immersive='true']) :is(.desktop-nav, .practice-page-controls, .practice-stats, .article-page-context, .article-session > dl):not(:hover, :focus-within) {
+  opacity: 0.28;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .practice-page-controls, .practice-stats, .article-page-context, .article-session > dl {
+    transition: opacity 180ms;
+  }
+}
+
+.app-view :is(button, select, input, textarea, summary, a):focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 3px;
+}
+
+:is(.word-result, .mobile-drawer, .practice-options)::backdrop {
+  background-color: rgb(10 19 37 / 60%);
+  backdrop-filter: blur(4px);
+}
+
+.practice-page:has([data-keyboard-open='true']) .practice-page-controls {
+  display: none;
+}
+
+:is(.practice-page, .article-page, .word-result, .app-nav) :is(button, a, input, select, summary):focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 3px;
+}
+
+.app-main {
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  padding-block-end: env(safe-area-inset-bottom);
+}
+
+.mobile-topbar {
+  min-height: calc(3.5rem + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) max(0.625rem, env(safe-area-inset-right)) 0 max(0.625rem, env(safe-area-inset-left));
+}
+
+.mobile-drawer {
+  inset: 0 auto 0 0;
+  margin: 0;
+  width: min(18rem, 86vw);
+  height: 100dvh;
+  max-height: 100dvh;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overscroll-behavior: contain;
+}
+
+html:has(:is(.mobile-drawer, .practice-options)[open]) {
+  overflow: hidden;
+}
+
+@media (pointer: coarse) and (max-height: 520px) {
+  .app-view .desktop-nav {
+    display: none;
+  }
+
+  .app-view .mobile-topbar {
+    display: flex;
+  }
+}
+
+.article-page:has([data-keyboard-open='true']) .article-page-context,
+.app-view:has([data-keyboard-open='true']) .mobile-topbar {
+  display: none;
+}
+
+:is(.practice-page, .article-page):has([data-keyboard-open='true']) {
+  padding-block-start: max(0.5rem, env(safe-area-inset-top));
+}
+
+.article-session[data-keyboard-open='true'] {
+  --article-controls-height: 11.75rem;
+  --article-translation-height: 0rem;
+}
+
+.article-session[data-translation='true'] {
+  --article-translation-height: min(4.75rem, max(3rem, calc(var(--typing-height) * 0.22)));
+}
+
+.article-session[data-short-viewport='true'] {
+  --article-controls-height: 8rem;
+}
+
+.article-session[data-keyboard-open='true'] .article-translation {
+  max-height: calc(var(--article-translation-height) - 1.75rem);
+}
+
+.article-typing-text {
+  max-height: clamp(3.25rem, calc(var(--typing-height) - var(--article-controls-height) - var(--article-translation-height)), 14rem);
+}
+
+/* ============================================================
+   深色主题（夜晚模式）
+   在 <html> 上切换 .dark，集中覆盖项目使用的语义色板，
+   免去在每个组件里重复书写 dark: 变体。
+   ============================================================ */
+.dark body {
+  background-color: #0b1220;
+  color: #e6ecf5;
+}
+
+/* 背景层 */
+.dark .bg-white {
+  background-color: #111c2e;
+}
+.dark .bg-white\/95,
+.dark .bg-white\/90 {
+  background-color: rgba(17, 28, 46, 0.95);
+}
+.dark .bg-white\/80 {
+  background-color: rgba(17, 28, 46, 0.8);
+}
+.dark .bg-white\/70 {
+  background-color: rgba(17, 28, 46, 0.75);
+}
+.dark .border-white\/70 {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.dark .bg-slate-50 {
+  background-color: #0b1220;
+}
+.dark .bg-slate-50\/70 {
+  background-color: rgba(11, 18, 32, 0.75);
+}
+.dark .bg-slate-50\/60 {
+  background-color: rgba(11, 18, 32, 0.65);
+}
+.dark .bg-slate-100,
+.dark .bg-slate-100\/80 {
+  background-color: #1b2842;
+}
+.dark .bg-slate-200,
+.dark .bg-slate-200\/80 {
+  background-color: #24314a;
+}
+.dark .bg-ink {
+  background-color: #1e293b;
+}
+.dark .hover\:bg-slate-50:hover {
+  background-color: #16233a;
+}
+.dark .hover\:bg-slate-50\/60:hover,
+.dark .hover\:bg-slate-50\/70:hover {
+  background-color: rgba(22, 35, 58, 0.85);
+}
+.dark .hover\:bg-slate-100:hover,
+.dark .hover\:bg-slate-100\/80:hover {
+  background-color: #1b2842;
+}
+.dark .hover\:bg-white:hover {
+  background-color: #16233a;
+}
+.dark .bg-primary\/\[0\.04\] {
+  background-color: rgba(37, 99, 235, 0.16);
+}
+
+/* 边框与描边 */
+.dark .border-slate-200,
+.dark .border-slate-200\/80 {
+  border-color: #24314a;
+}
+.dark .border-slate-100 {
+  border-color: #1c2942;
+}
+.dark .border-slate-300 {
+  border-color: #2c3a55;
+}
+.dark .ring-slate-200\/70 {
+  --tw-ring-color: rgba(36, 49, 74, 0.8);
+}
+.dark .divide-slate-100 > * + *,
+.dark .divide-slate-50 > * + * {
+  border-color: #1c2942;
+}
+
+/* 文字 */
+.dark .text-ink {
+  color: #e6ecf5;
+}
+.dark .text-muted {
+  color: #97a6bd;
+}
+.dark .text-faint {
+  color: #6b7d99;
+}
+.dark .text-slate-300 {
+  color: #4b5b76;
+}
+.dark .text-slate-400 {
+  color: #64748b;
+}
+.dark .text-slate-600,
+.dark .text-gray-600 {
+  color: #cbd5e1;
+}
+
+/* hover 文字色：暗色下 text-ink 会变成近黑，需整体提亮，否则悬停时看不清 */
+.dark .hover\:text-ink:hover {
+  color: #e6ecf5;
+}
+.dark .hover\:text-muted:hover {
+  color: #97a6bd;
+}
+.dark .hover\:text-faint:hover {
+  color: #9aa9c2;
+}
+.dark .text-gray-50 {
+  color: #e6ecf5;
+}
+.dark .placeholder\:text-faint::placeholder {
+  color: #55647d;
+}
+
+/* 输入控件与滚动条 */
+.dark input,
+.dark textarea {
+  color-scheme: dark;
+}
+.dark * {
+  scrollbar-color: #33415c transparent;
+}
+
+/* 深色下的阴影更收敛 */
+.dark .shadow-sm,
+.dark .shadow-md,
+.dark .shadow-lg,
+.dark .shadow-xl,
+.dark .shadow-2xl {
+  box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.8);
+}

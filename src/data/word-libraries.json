@@ -1,0 +1,67 @@
+[
+  {
+    "id": "gaokao",
+    "name": "高考",
+    "count": 3738,
+    "sample": [
+      "beddings",
+      "although",
+      "effort",
+      "preference",
+      "beneath",
+      "currency"
+    ]
+  },
+  {
+    "id": "cet4",
+    "name": "CET-4 四级",
+    "count": 4541,
+    "sample": [
+      "access",
+      "project",
+      "intention",
+      "equivalence",
+      "negotiate",
+      "disappointing"
+    ]
+  },
+  {
+    "id": "cet6",
+    "name": "CET-6 六级",
+    "count": 3991,
+    "sample": [
+      "consistent",
+      "battery",
+      "competent",
+      "preserve",
+      "possession",
+      "proximately"
+    ]
+  },
+  {
+    "id": "kaoyan",
+    "name": "考研",
+    "count": 5044,
+    "sample": [
+      "revolt",
+      "specialist",
+      "carpet",
+      "meditation",
+      "persist",
+      "avoid"
+    ]
+  },
+  {
+    "id": "toefl",
+    "name": "托福",
+    "count": 10365,
+    "sample": [
+      "back",
+      "significant",
+      "skill",
+      "public",
+      "go",
+      "fish"
+    ]
+  }
+]
