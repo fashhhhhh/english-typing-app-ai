@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { SlidersHorizontal, X } from 'lucide-react';
+import Switch from './Switch';
 import { AppSettings } from '../storage/types';
 
 export type PracticeOptions = Pick<AppSettings, 'chapterSize' | 'infinite' | 'sound' | 'autoSpeak'>;
@@ -11,21 +12,12 @@ interface Props {
   onSave: (settings: PracticeOptions) => void;
 }
 
-export default function MobilePracticeOptions({ settings, dictation, fixedSize, onSave }: Props) {
+export default function PracticeOptionsDialog({ settings, dictation, fixedSize, onSave }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const id = useId();
   const [draft, setDraft] = useState(settings);
   const [size, setSize] = useState(String(settings.chapterSize));
-
-  useEffect(() => {
-    const smallScreen = window.matchMedia('(max-width: 639px)');
-    const closeOnResize = () => {
-      if (!smallScreen.matches) dialog.current?.close();
-    };
-    smallScreen.addEventListener('change', closeOnResize);
-    return () => smallScreen.removeEventListener('change', closeOnResize);
-  }, []);
 
   return (
     <>
@@ -34,7 +26,7 @@ export default function MobilePracticeOptions({ settings, dictation, fixedSize, 
         aria-label="练习设置"
         aria-haspopup="dialog"
         aria-controls={id}
-        className="ui-control ui-control-outline ui-icon-control"
+        className="ui-control ui-control-outline w-11 px-0 sm:w-auto sm:px-3"
         onClick={() => {
           setDraft(settings);
           setSize(String(settings.chapterSize));
@@ -42,14 +34,14 @@ export default function MobilePracticeOptions({ settings, dictation, fixedSize, 
           closeButton.current?.focus({ preventScroll: true });
         }}
       >
-        <SlidersHorizontal size={16} aria-hidden />
+        <SlidersHorizontal size={16} aria-hidden /><span className="hidden sm:inline">练习设置</span>
       </button>
 
       <dialog
         id={id}
         ref={dialog}
         aria-labelledby={`${id}-title`}
-        className="practice-options fixed inset-x-0 bottom-0 top-auto mx-auto mb-0 max-h-[90dvh] w-full max-w-md overscroll-contain rounded-t-3xl border border-ui-border bg-ui-surface p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-ui-ink"
+        className="practice-options fixed inset-x-0 bottom-0 top-auto mx-auto mb-0 max-h-[90dvh] w-full max-w-md overscroll-contain rounded-t-3xl sm:inset-0 sm:m-auto sm:rounded-2xl sm:p-6 border border-ui-border bg-ui-surface p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-ui-ink"
       >
         <header className="flex min-h-11 items-center justify-between">
           <h2 id={`${id}-title`} className="text-xl font-semibold tracking-tight">练习设置</h2>
@@ -86,19 +78,15 @@ export default function MobilePracticeOptions({ settings, dictation, fixedSize, 
           ] as const).filter(({key}) => !fixedSize || key !== 'infinite').map(({ key, label }) => (
             <label key={key} className="flex min-h-11 items-center justify-between gap-3 rounded-xl bg-ui-subtle px-3 text-sm">
               {label}
-              <input
-                type="checkbox"
-                role="switch"
-                checked={draft[key]}
-                disabled={key === 'autoSpeak' && dictation}
-                onChange={(event) => {
-                  const checked = event.currentTarget.checked;
-                  setDraft((previous) => ({ ...previous, [key]: checked }));
-                }}
-                className="size-5 accent-[var(--ui-action)]"
-              />
+              <Switch checked={draft[key]} label={label} disabled={key === 'autoSpeak' && dictation}
+                onChange={checked => setDraft(previous => ({ ...previous, [key]: checked }))} />
             </label>
           ))}
+          <div className="hidden justify-between gap-2 px-1 py-2 text-xs text-ui-muted sm:flex">
+            <span>暂停 <kbd>Esc</kbd></span>
+            <span>朗读 <kbd>Ctrl + J</kbd></span>
+            <span>切词 <kbd>Ctrl + Shift + ←/→</kbd></span>
+          </div>
           <button type="submit" className="ui-control ui-control-primary mt-2">完成</button>
         </form>
       </dialog>

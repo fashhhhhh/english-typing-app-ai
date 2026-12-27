@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { Brand, StudyNav } from './StudyNav';
 
 const COLLAPSE_KEY = 'ai_eta_sidebar_collapsed';
@@ -24,8 +24,8 @@ export default function Sidebar() {
 
   return (
     <aside
-      className={`app-nav desktop-nav sticky top-0 hidden h-screen shrink-0 flex-col border-r border-ui-border bg-ui-surface motion-safe:transition-[width] motion-safe:duration-300 md:flex ${
-        collapsed ? 'w-[72px]' : 'w-[220px]'
+      className={`app-nav desktop-nav sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-ui-border bg-ui-surface motion-safe:transition-[width] motion-safe:duration-300 md:flex ${
+        collapsed ? 'w-[72px]' : 'w-[218px]'
       }`}
     >
       <Brand compact={collapsed} />
@@ -35,10 +35,10 @@ export default function Sidebar() {
         onClick={() => setCollapsed((v) => !v)}
         aria-label={collapsed ? '展开侧栏' : '隐藏侧栏'}
         title={collapsed ? '展开侧栏' : '隐藏侧栏'}
-        className="ui-control ui-control-outline mx-2.5 mb-4 text-xs"
+        className="sidebar-toggle"
       >
-        {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
-        {!collapsed && <span>隐藏侧栏</span>}
+        {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+        {!collapsed && <span>收起侧栏</span>}
       </button>
     </aside>
   );

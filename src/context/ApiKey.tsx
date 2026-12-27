@@ -1,30 +1,47 @@
 import { useRef, useState } from 'react';
-import { configureKey, useConfigured } from './client';
+import { CheckCircle2, ExternalLink, Trash2 } from 'lucide-react';
+import { removeKey, saveKey, useCredential, validKey } from './credential';
 
 export default function ApiKey() {
-  const configured = useConfigured();
+  const mode = useCredential();
   const input = useRef<HTMLInputElement>(null);
+  const [remember, setRemember] = useState(true);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  function enable() {
-    const field = input.current;
-    if (!field) return;
-    const value = field.value.trim();
-    if (!/^sk-[A-Za-z0-9_-]{12,}$/.test(value)) {
+  const configured = mode === 'saved' || mode === 'temporary';
+  const persist = remember && mode !== 'unavailable';
+
+  async function changeKey() {
+    if (busy) return;
+    const value = input.current?.value.trim() ?? '';
+    if (!configured && !validKey(value)) {
       setError('请粘贴完整的 DeepSeek API Key，以 sk- 开头。');
-      field.focus();
+      input.current?.focus();
       return;
     }
-    field.value = '';
+    setBusy(true);
     setError('');
-    configureKey(value);
+    try {
+      if (configured) await removeKey();
+      else await saveKey(value, persist);
+      if (input.current) input.current.value = '';
+    } catch {
+      setError(configured ? '删除失败，请检查浏览器存储权限后重试。' : '未能保存密钥，请检查存储权限，或取消勾选后仅本次启用。');
+    } finally {
+      setBusy(false);
+    }
   }
+
+  if (mode === 'loading') return <p role="status" className="text-sm text-ui-muted">正在读取密钥状态…</p>;
   return (
-    <div className="grid min-w-0 gap-2 text-sm leading-6 text-ui-muted">
+    <div className="grid min-w-0 gap-3 text-sm leading-6 text-ui-muted">
       {configured ? (
-        <div className="flex flex-wrap items-center gap-3">
-          <strong className="text-ui-accent" role="status">已填写密钥 · deepseek-flash</strong>
-          <button type="button" className="ui-control ui-control-outline" onClick={() => configureKey('')}>
-            清除密钥
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <strong className="flex items-center gap-2 text-ui-success" role="status">
+            <CheckCircle2 size={17} />DeepSeek · {mode === 'saved' ? '已保存到此浏览器' : '仅本次启用'}
+          </strong>
+          <button type="button" disabled={busy} className="ui-control ui-control-outline text-ui-error" onClick={changeKey}>
+            <Trash2 size={15} />删除密钥
           </button>
         </div>
       ) : (
@@ -32,21 +49,29 @@ export default function ApiKey() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label className="font-medium text-ui-ink" htmlFor="deepseek-key">DeepSeek API Key</label>
             <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer"
-              className="text-ui-accent underline underline-offset-4">获取个人密钥</a>
+              className="inline-flex items-center gap-1 text-ui-accent">获取个人密钥 <ExternalLink size={13} /></a>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <input id="deepseek-key" ref={input} type="password" autoComplete="off" spellCheck={false}
-              autoCapitalize="none" placeholder="sk-…" maxLength={256}
-              className="min-h-11 w-36 min-w-0 flex-1 rounded-xl border border-ui-border bg-ui-subtle px-3 text-base text-ui-ink"
+              autoCapitalize="none" placeholder="sk-…" maxLength={256} disabled={busy}
+              className="study-input mt-0 w-32 flex-1"
               onChange={() => setError('')}
-              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); enable(); } }} />
-            <button type="button" className="ui-control ui-control-primary" onClick={enable}>本次启用</button>
+              onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); void changeKey(); } }} />
+            <button type="button" disabled={busy} className="ui-control ui-control-primary" onClick={changeKey}>
+              {persist ? '保存并启用' : '本次启用'}
+            </button>
           </div>
-          {error && <p role="alert" className="text-red-500">{error}</p>}
+          {mode === 'unavailable' ? <p role="alert">无法读取浏览器存储，仅可临时启用。</p> : (
+            <label className="flex cursor-pointer items-center gap-2">
+              <input type="checkbox" checked={remember} disabled={busy} className="size-4 accent-[var(--ui-action)]"
+                onChange={e => { setRemember(e.target.checked); setError(''); }} />
+              记住密钥（仅限个人设备）
+            </label>
+          )}
         </>
       )}
-      <p>密钥仅保留在当前页面，刷新或关闭后清除。每次确认后，浏览器会将密钥和选定内容直接发给 DeepSeek，费用由你的账户承担。</p>
-      {!configured && <p>不填写也能使用本地例句和规则练习。</p>}
+      {error && <p role="alert" className="text-ui-error">{error}</p>}
+      <p className="text-xs leading-5">密钥不随备份导出，可在设置中删除。确认发送后才会调用 DeepSeek，费用由你的账户承担。</p>
     </div>
   );
 }

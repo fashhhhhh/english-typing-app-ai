@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { BookMarked, BookOpenCheck, Keyboard, Menu, MessagesSquare, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { Brand, StudyNav } from './StudyNav';
-import { navLinks } from './navLinks';
+import { currentLink } from './navLinks';
 
 /** 手机顶部栏与导航抽屉。原生对话框负责限制焦点和处理 Escape。 */
 export default function MobileNav() {
@@ -26,7 +26,7 @@ export default function MobileNav() {
     return () => layout.removeEventListener('change', closeOnDesktop);
   }, [open]);
 
-  const current = navLinks.find((link) => pathname === link.to || pathname.startsWith(`${link.to}/`));
+  const current = currentLink(pathname);
   const contextual = pathname.startsWith('/context/');
   const CurrentIcon = contextual ? BookOpenCheck : (current?.icon ?? Keyboard);
 
@@ -49,7 +49,6 @@ export default function MobileNav() {
         <span className="flex min-w-0 items-center gap-2 text-sm font-semibold text-ui-ink">
           <CurrentIcon size={16} className="shrink-0 text-ui-accent" aria-hidden />
           <span className="truncate">{contextual ? '语境练习' : (current?.label ?? 'TypeEnglish')}</span>
-          <small className="shrink-0 rounded bg-ui-accent-soft px-1.5 text-ui-accent">AI 版</small>
         </span>
         <div className="ml-auto flex items-center">
           {pathname !== '/wrongbook' && (

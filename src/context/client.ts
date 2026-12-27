@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { readKey, useCredential } from './credential';
 import { endpoint, Failure, infer } from '../../shared/model.mjs';
 import type { Meta, RequestData } from './contracts';
 export type ModelRequest = RequestData | { kind: 'assistant'; intent: string; steps: unknown[] };
@@ -6,24 +7,8 @@ export type RunModel = (data: ModelRequest) => Promise<{ result: unknown; meta: 
 
 const localStatus = '未配置模型 · 本地模式';
 const modelName = 'deepseek-flash';
-// Only expose configuration state to React. The key never enters app storage or the backup.
-let key = '';
-const listeners = new Set<() => void>();
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => { listeners.delete(listener); };
-}
-export function useConfigured() {
-  return useSyncExternalStore(subscribe, () => !!key);
-}
-export function configureKey(value: string) {
-  key = value;
-  listeners.forEach((notify) => notify());
-}
-window.addEventListener('pagehide', () => configureKey(''));
-
 const messages: Record<number, string> = {
-  401: 'API Key 无效，请在设置中清除后重新填写。',
+  401: 'API Key 无效，请在设置中删除后重新填写。',
   402: 'DeepSeek 账户余额不足，请检查账户余额。',
   403: 'DeepSeek 拒绝了请求，请检查账户权限。',
   422: '模型返回格式无效，请重试。',
@@ -32,6 +17,10 @@ const messages: Record<number, string> = {
 };
 
 async function send(data: ModelRequest, signal: AbortSignal) {
+  const key = await readKey().catch(() => {
+    throw new Error('无法读取密钥，请在设置中删除后重新保存。');
+  });
+  signal.throwIfAborted();
   if (!key) throw new Error('请先填写 DeepSeek API Key');
   try {
     return await infer({ url: endpoint, model: modelName, key }, data, signal);
@@ -42,7 +31,8 @@ async function send(data: ModelRequest, signal: AbortSignal) {
 }
 
 export function useModel() {
-  const model = useConfigured() ? modelName : '';
+  const mode = useCredential();
+  const model = mode === 'saved' || mode === 'temporary' ? modelName : '';
   const [status, setStatus] = useState('');
   const [pending, setPending] = useState<ModelRequest>();
   const [running, setRunning] = useState(false);
@@ -57,6 +47,10 @@ export function useModel() {
     setStatus('已取消，草稿保留');
   }
   useEffect(() => {
+    setRunning(false);
+    setPending(undefined);
+    setStatus('');
+    setMeta(undefined);
     return () => {
       controller.current?.abort();
       accept.current?.(false);
@@ -65,6 +59,7 @@ export function useModel() {
   const request: RunModel = async (data) => {
     if (!model) throw new Error('未配置模型');
     controller.current?.abort();
+    accept.current?.(false);
     const current = new AbortController();
     controller.current = current;
     setPending(data);

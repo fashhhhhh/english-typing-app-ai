@@ -18,22 +18,22 @@ body {
 }
 
 :root {
-  --ui-canvas: #f4f6fb;
+  --ui-canvas: #f7f8fc;
   --ui-surface: #ffffff;
   --ui-subtle: #f1f4fa;
   --ui-hover: #e8eef9;
-  --ui-border: #dce4f1;
-  --ui-ink: #15233c;
-  --ui-muted: #50617c;
-  --ui-accent: #264ccc;
-  --ui-accent-soft: #ebefff;
+  --ui-border: #e2e6f0;
+  --ui-ink: #182034;
+  --ui-muted: #5b6680;
+  --ui-accent: #414cca;
+  --ui-accent-soft: #eeefff;
   --ui-focus: #325edf;
-  --ui-action: #3154d9;
+  --ui-action: #4955d9;
   --ui-action-hover: #193ba3;
   --ui-success: #15734c;
   --ui-error: #b52f46;
   --ui-error-soft: #fff0f2;
-  --ui-shadow: 0 2px 4px rgb(26 50 98 / 3%), 0 9px 28px -16px rgb(26 50 98 / 14%);
+  --ui-shadow: 0 2px 5px rgb(30 41 73 / 3%), 0 14px 40px -25px rgb(30 41 73 / 15%);
 }
 
 .dark {
@@ -148,11 +148,6 @@ body {
 
 .practice-page:has([data-keyboard-open='true']) .practice-page-controls {
   display: none;
-}
-
-:is(.practice-page, .article-page, .word-result, .app-nav) :is(button, a, input, select, summary):focus-visible {
-  outline: 2px solid var(--ui-focus);
-  outline-offset: 3px;
 }
 
 .app-main {

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import ApiKey from './ApiKey';
 import { useEffect, useRef } from 'react';
 import type { useModel, ModelRequest } from './client';
@@ -48,6 +49,7 @@ export function Permission({ service }: { service: ReturnType<typeof useModel> }
       {service.model ? (
         <div className="flex flex-wrap items-center gap-2 text-xs text-ui-muted" role="status">
           {service.model} {service.status}
+          <Link to="/settings" className="text-ui-accent hover:underline">管理密钥</Link>
           {service.running && (
             <button className="ui-control" onClick={service.cancel}>
               取消请求

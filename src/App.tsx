@@ -3,28 +3,20 @@ import { HashRouter, Navigate, Route, Routes, useLocation, useNavigationType } f
 import Sidebar from './components/Sidebar';
 import MobileNav from './components/MobileNav';
 import PracticePage from './pages/PracticePage';
-import ArticleListPage from './pages/ArticleListPage';
-import ContextPage from './pages/ContextPage';
-import ArticleCorpusPage from './pages/ArticleCorpusPage';
-import ArticlePracticePage from './pages/ArticlePracticePage';
-import CorpusPage from './pages/CorpusPage';
-import WrongBookPage from './pages/WrongBookPage';
-import SettingsPage from './pages/SettingsPage';
 import { onSettingsChanged } from './services/settingsBus';
 import { useStorage } from './storage/StorageContext';
 
+const ArticleListPage = lazy(() => import('./pages/ArticleListPage'));
+const ContextPage = lazy(() => import('./pages/ContextPage'));
+const ArticleCorpusPage = lazy(() => import('./pages/ArticleCorpusPage'));
+const ArticlePracticePage = lazy(() => import('./pages/ArticlePracticePage'));
+const CorpusPage = lazy(() => import('./pages/CorpusPage'));
+const WrongBookPage = lazy(() => import('./pages/WrongBookPage'));
+const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 // 统计页含 recharts，体积较大，按需加载
 const StatsPage = lazy(() => import('./pages/StatsPage'));
 const StudioPage = lazy(() => import('./pages/StudioPage'));
 const AssistantPage = lazy(() => import('./pages/AssistantPage'));
-
-function StatsFallback() {
-  return (
-    <div className="flex items-center justify-center px-4 py-32 text-sm text-faint">
-      正在加载统计图表…
-    </div>
-  );
-}
 
 function AppShell() {
   const { pathname } = useLocation();
@@ -70,27 +62,22 @@ function AppShell() {
               <button className="ui-control" onClick={() => setStorageError(false)}>知道了</button>
             </div>
           )}
-          <Routes>
-            <Route path="/" element={<Navigate to="/practice" replace />} />
-            <Route path="/practice" element={<PracticePage />} />
-            <Route path="/articles" element={<ArticleListPage />} />
-            <Route path="/context/:id" element={<ContextPage />} />
-            <Route path="/studio" element={<Suspense fallback="正在加载…"><StudioPage/></Suspense>} />
-            <Route path="/assistant" element={<Suspense fallback="正在加载…"><AssistantPage/></Suspense>} />
-            <Route path="/article-library" element={<ArticleCorpusPage />} />
-            <Route path="/articles/:id" element={<ArticlePracticePage />} />
-            <Route path="/corpus" element={<CorpusPage />} />
-            <Route path="/wrongbook" element={<WrongBookPage />} />
-            <Route path="/settings" element={<SettingsPage />} />
-            <Route
-              path="/stats"
-              element={
-                <Suspense fallback={<StatsFallback />}>
-                  <StatsPage />
-                </Suspense>
-              }
-            />
-          </Routes>
+          <Suspense fallback={<p role="status" className="py-32 text-center text-sm text-ui-muted">正在加载…</p>}>
+            <Routes>
+              <Route path="/" element={<Navigate to="/practice" replace />} />
+              <Route path="/practice" element={<PracticePage />} />
+              <Route path="/articles" element={<ArticleListPage />} />
+              <Route path="/context/:id" element={<ContextPage />} />
+              <Route path="/studio" element={<StudioPage />} />
+              <Route path="/assistant" element={<AssistantPage />} />
+              <Route path="/article-library" element={<ArticleCorpusPage />} />
+              <Route path="/articles/:id" element={<ArticlePracticePage />} />
+              <Route path="/corpus" element={<CorpusPage />} />
+              <Route path="/wrongbook" element={<WrongBookPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/stats" element={<StatsPage />} />
+            </Routes>
+          </Suspense>
         </main>
       </div>
     </div>

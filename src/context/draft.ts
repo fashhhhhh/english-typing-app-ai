@@ -1,5 +1,5 @@
 import { cardIssue, isCard, normalize, positions, validText, type Card } from './cards.ts';
-import type { CustomArticle, StorageProvider } from '../storage/types.ts';
+import type { StorageProvider } from '../storage/types.ts';
 import type { Anchor, Generated, Meta } from './contracts.ts';
 
 export type RetryItem = Anchor & Pick<Card, 'id' | 'senseKey' | 'target'> & { sense?: string };

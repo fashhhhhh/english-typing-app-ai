@@ -79,3 +79,25 @@ test('built-in article practice receives counts from the article index', async (
   assert.equal(article.paragraphCount, article.paragraphs.length);
   assert.equal(article.wordCount, 147);
 });
+
+test('rounds prioritize earliest reviews and fresh words without mutating the source pool', async () => {
+  const list = ['cat|动物', 'car|动物', 'hat', 'run', 'dog', 'cup', 'van', 'pen'];
+  const storage = {
+    getCustomCorpora: () => [{ id: 'demo', type: 'word', items: list }],
+    getWrongBook: () => [],
+    getProgress: () => [
+      { target: 'run', due: 3 }, { target: 'cat', due: 1 }, { target: 'dog', due: 2 },
+      { target: 'van', stage: 0 }, { target: 'hat', stage: 2, due: Date.now() + 86400000 },
+    ],
+  };
+  const round = exclude => buildMixedQueue('word', 'custom-demo', storage, 4, exclude);
+  const first = await round();
+  assert.deepEqual(first.filter(q => q.review).map(q => q.target).sort(), ['cat', 'dog']);
+  assert.equal(first.find(q => q.target === 'cat').clue, '末字母 t');
+  const next = await round(new Set(first.map(q => q.target)));
+  assert.equal(next.length, 4);
+  assert.equal(new Set([...first, ...next].map(q => q.target)).size, list.length);
+  assert.deepEqual(next.filter(q => q.review).map(q => q.target), ['run']);
+  list[1] = 'car|汽车';
+  assert.equal((await round()).find(q => q.target === 'cat').clue, undefined);
+});

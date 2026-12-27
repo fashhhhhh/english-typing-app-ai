@@ -1,11 +1,11 @@
-import { BookMarked, Flame, Infinity as InfinityIcon, RefreshCw, Speech, Volume2, VolumeX } from 'lucide-react';
+import { BookMarked, Flame, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import PracticeSession from './practice/PracticeSession';
 import ResultModal from '../components/ResultModal';
 import ChapterReview from '../components/ChapterReview';
 import LibrarySelect from '../components/LibrarySelect';
-import MobilePracticeOptions, { PracticeOptions } from '../components/MobilePracticeOptions';
+import PracticeOptionsDialog, { PracticeOptions } from '../components/PracticeOptionsDialog';
 import { StudyRoutes } from '../components/StudyNav';
 import WordModes from '../components/WordModes';
 import { FollowResult, FollowWord, isWordDraft } from '../engine/followEngine';
@@ -48,7 +48,6 @@ function PracticeRound({ draftId, scope, levels, level, settings }: {
     sound: settings.sound, autoSpeak: settings.autoSpeak, chapterSize: settings.chapterSize,
     infinite: !special && (draft?.infinite ?? settings.infinite),
   });
-  const [sizeInput, setSizeInput] = useState(String(options.chapterSize));
   const [round, setRound] = useState(0);
   const [subset, setSubset] = useState<FollowWord[] | null>(null);
   const retryOnly = Boolean(subset || draft?.retryOnly);
@@ -150,16 +149,9 @@ function PracticeRound({ draftId, scope, levels, level, settings }: {
   const persist = (patch: Partial<AppSettings>) => storage.saveSettings({ ...storage.getSettings(), ...patch });
   const saveOptions = (next: PracticeOptions) => {
     const reset = next.chapterSize !== chapterSize || next.infinite !== options.infinite;
-    setSizeInput(String(chapterSize));
     if (reset && !restart()) return;
     setOptions(next);
-    setSizeInput(String(next.chapterSize));
     persist(special || retryOnly ? { sound: next.sound, autoSpeak: next.autoSpeak } : next);
-  };
-  const applySize = () => {
-    const n = Math.round(Number(sizeInput));
-    if (n >= 1 && n <= 100) saveOptions({ ...options, chapterSize: n });
-    else setSizeInput(String(chapterSize));
   };
   const report = result?.data;
   const weak = report?.answers.filter(a => !a.correct) ?? [];
@@ -168,9 +160,9 @@ function PracticeRound({ draftId, scope, levels, level, settings }: {
     : infinite ? '本轮结束' : mode === 'dictation' ? '默写结束' : '本组结束';
 
   return (
-    <div className="practice-page mx-auto flex max-w-[76rem] flex-col gap-3 px-3 py-4 sm:gap-5 sm:px-7 sm:py-7">
+    <div className="practice-page mx-auto flex max-w-[66rem] flex-col gap-3 px-3 py-4 sm:gap-6 sm:px-8 sm:py-9 lg:px-12">
       <header className="practice-page-controls flex min-w-0 flex-wrap items-center gap-2 sm:gap-4">
-        <h1 className="hidden text-[1.75rem] font-semibold tracking-tight text-ui-ink md:block">
+        <h1 className="hidden text-2xl font-semibold tracking-tight text-ui-ink md:block">
           {retryOnly ? '本组重练' : special ? '单词复习' : '单词练习'}
         </h1>
         {special ? (
@@ -181,64 +173,42 @@ function PracticeRound({ draftId, scope, levels, level, settings }: {
             <button onClick={() => navigate(libraryReview ? '/corpus' : '/practice')} className="ui-control ui-control-outline">退出专项</button>
           </div>
         ) : (
-          <div className="min-w-0 max-w-[60%] sm:max-w-xs">
+          <div className="min-w-0 max-w-[46%] sm:max-w-xs">
             <LibrarySelect levels={levels} value={level.id} onChange={id => {
               persist({ defaultLevel: id });
               navigate('/practice?level=' + encodeURIComponent(id));
             }} />
           </div>
         )}
-        <div className="ml-auto flex items-center gap-3">
-        {!special && coverage && (
-          <Link to="/stats" className={`group min-w-0 text-xs tabular-nums text-ui-muted hover:text-ui-accent ${streakDays ? 'hidden lg:block' : ''}`}>
-            <span>已接触 {coverage.seen} / {coverage.total}</span>
-            <span className="ml-3 hidden text-ui-success sm:inline">已掌握 {coverage.mastered}</span>
-            <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-ui-border">
-              <div className="h-full bg-ui-accent" style={{width: (coverage.total ? coverage.seen / coverage.total * 100 : 0) + '%'}} />
-            </div>
-          </Link>
-        )}
-        {streakDays > 0 && (
-          <span className="flex items-center gap-1.5 rounded-lg bg-ui-accent-soft px-2.5 py-1.5 text-xs font-semibold text-ui-accent">
-            <Flame size={14} aria-hidden />连续练习 {streakDays} 天
-          </span>
-        )}
+        <div className="ml-auto flex items-center gap-2">
+          <PracticeOptionsDialog settings={options} fixedSize={special || retryOnly}
+            dictation={mode !== 'follow'} onSave={saveOptions} />
+          <button onClick={() => restart()} className="ui-control ui-control-primary">
+            <RefreshCw size={15} aria-hidden />{infinite ? '换一批' : special ? '重新开始' : '下一组'}
+          </button>
         </div>
       </header>
 
-      <div className="practice-page-controls practice-toolbar ui-card flex flex-col gap-2 p-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3 sm:p-3">
+      <div className="practice-page-controls practice-toolbar flex flex-wrap items-center justify-between gap-2">
         <WordModes value={mode} onChange={next => {
           setMode(next);
           if (!special && !retryOnly) persist({ defaultMode: next });
         }} />
-        {!special && !retryOnly && (
-          <div className="hidden items-center gap-2 sm:flex">
-            <span className="text-xs text-ui-muted">每组</span>
-            <input type="number" min={1} max={100} value={sizeInput} disabled={infinite}
-              onChange={e => setSizeInput(e.target.value)}
-              onBlur={applySize}
-              onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }}
-              aria-label="每组词数"
-              className="min-h-11 w-14 rounded-xl border border-ui-border bg-ui-surface px-1 text-center text-sm tabular-nums text-ui-ink disabled:opacity-50" />
-            <span className="text-xs text-ui-muted">词</span>
-            <button onClick={() => saveOptions({ ...options, infinite: !infinite })} aria-pressed={infinite}
-              title="无限练习" className="ui-control gap-1 px-2 text-xs">
-              <InfinityIcon size={15} aria-hidden />无限
-            </button>
-          </div>
-        )}
-        <div className="ml-auto hidden items-center gap-1 sm:flex">
-          <button onClick={() => saveOptions({ ...options, sound: !sound })} aria-pressed={sound}
-            title={sound ? '关闭音效' : '开启音效'} className="ui-control ui-icon-control">
-            {sound ? <Volume2 size={16}/> : <VolumeX size={16}/>}
-          </button>
-          <button onClick={() => saveOptions({ ...options, autoSpeak: !autoSpeak })} disabled={mode !== 'follow'}
-            aria-pressed={autoSpeak && mode === 'follow'}
-            title={mode !== 'follow' ? '该设置只影响跟打' : autoSpeak ? '关闭自动朗读' : '开启自动朗读'}
-            className="ui-control ui-icon-control"><Speech size={16}/></button>
-          <button onClick={() => restart()} className="ui-control ui-control-outline ml-1">
-            <RefreshCw size={15} aria-hidden />{infinite ? '换一批' : special ? '重新开始' : '下一组'}
-          </button>
+        <div className="ml-auto hidden items-center gap-3 sm:flex">
+          {!special && coverage && (
+            <Link to="/stats" className={`min-w-0 text-xs tabular-nums text-ui-muted hover:text-ui-accent ${streakDays ? 'hidden xl:block' : ''}`}>
+              <span>已接触 {coverage.seen} / {coverage.total}</span>
+              <span className="ml-3 hidden text-ui-success sm:inline">已掌握 {coverage.mastered}</span>
+              <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-ui-border">
+                <div className="h-full bg-ui-accent" style={{width: (coverage.total ? coverage.seen / coverage.total * 100 : 0) + '%'}} />
+              </div>
+            </Link>
+          )}
+          {streakDays > 0 && (
+            <span className="flex items-center gap-1.5 rounded-lg bg-ui-accent-soft px-2.5 py-1.5 text-xs font-semibold text-ui-accent">
+              <Flame size={14} aria-hidden />连续练习 {streakDays} 天
+            </span>
+          )}
         </div>
       </div>
 
@@ -269,9 +239,7 @@ function PracticeRound({ draftId, scope, levels, level, settings }: {
               retryOnly={retryOnly} onStarted={onStarted} frozen={!!result}
               infinite={infinite} sound={sound} autoSpeak={autoSpeak}
               fetchMore={infinite ? fetchMore : undefined}
-              onComplete={handleComplete} onRestart={() => restart()}
-              mobileOptions={<MobilePracticeOptions settings={options} fixedSize={special || retryOnly}
-                dictation={mode !== 'follow'} onSave={saveOptions} />}
+              onComplete={handleComplete}
             />
           </div>
           {!showOriginal && !special && !retryOnly && !result && <StudyRoutes />}

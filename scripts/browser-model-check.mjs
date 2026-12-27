@@ -38,11 +38,12 @@ let browser;
 try {
   browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' });
   const origin = process.argv[2] || 'http://127.0.0.1:5189';
-  const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await context.newPage();
   p.setDefaultTimeout(15000);
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
-  await p.route('**/*', async (r) => {
+  await context.route('**/*', async (r) => {
     const req = r.request();
     if (req.url() === 'https://api.deepseek.com/chat/completions') {
       assert.equal(req.headers().authorization, 'Bearer ' + token);
@@ -60,21 +61,48 @@ try {
   await p.goto(origin + '/#/settings');
   await p.evaluate(() => { localStorage.eta_settings = '{"sound":false}'; });
   await p.getByLabel('DeepSeek API Key').fill('incorrect');
-  await click('本次启用');
+  await click('保存并启用');
   await show('请粘贴完整');
   await p.getByLabel('DeepSeek API Key').fill(token);
-  await click('本次启用');
-  await show('已填写密钥');
+  await click('保存并启用');
+  await show('已保存到此浏览器');
+  await p.reload();
+  await show('已保存到此浏览器');
+  assert.equal(calls.length, 0);
+  assert.ok(!(await p.locator('body').innerText()).includes(token));
+  const stored = await p.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const req = indexedDB.open('typeenglish-ai-credentials');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = reject;
+    });
+    const req = db.transaction('keys').objectStore('keys').get('deepseek');
+    const record = await new Promise((resolve, reject) => {
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = reject;
+    });
+    db.close();
+    return [record.key.extractable, record.cipher instanceof ArrayBuffer];
+  });
+  assert.deepEqual(stored, [false, true]);
+  await click('数据管理');
   const dl = p.waitForEvent('download');
   await click('导出备份');
   const backup = await readFile(await (await dl).path(), 'utf8');
   assert.ok(!backup.includes(token));
   assert.deepEqual(JSON.parse(backup).data.eta_settings, {});
-  await click('清除密钥');
+  await click('通用');
+  await click('删除密钥');
+  await p.getByLabel('DeepSeek API Key').waitFor();
+  await p.reload();
+  await p.getByLabel('DeepSeek API Key').waitFor();
   await p.goto(origin + '/#/studio?article=after-twenty-years');
   await click('用个人 API Key 启用 DeepSeek');
   await p.getByLabel('DeepSeek API Key').fill(token);
-  await click('本次启用');
+  await click('保存并启用');
+  await show('已配置模型');
+  await p.reload();
+  await show('已配置模型');
   await p.getByLabel('选择段落').selectOption('7');
   await p
     .getByRole('button', { name: /match.*熟词新义/ })
@@ -129,12 +157,42 @@ try {
   assert.ok(!(await p.evaluate(() => JSON.stringify([localStorage, sessionStorage]))).includes(token));
   await p.goto(origin + '/#/assistant');
   await p.reload();
+  await show('管理密钥');
+  await p.getByLabel('使用模型选择工具', { exact: false }).check();
+  await click('错词写短文');
+  await show('确认发送给 deepseek-flash');
+  const settings = await p.context().newPage();
+  await settings.goto(origin + '/#/settings');
+  await settings.getByText('删除密钥', { exact: true }).click();
+  await settings.getByLabel('DeepSeek API Key').waitFor();
   await show('用个人 API Key 启用 DeepSeek');
+  await dialog.waitFor({ state: 'hidden' });
+  await settings.close();
+  await p.reload();
   await click('用个人 API Key 启用 DeepSeek');
   assert.equal(await p.getByLabel('DeepSeek API Key').inputValue(), '');
+  await p.getByLabel('记住密钥').uncheck();
+  await p.getByLabel('DeepSeek API Key').fill(token);
+  await click('本次启用');
+  await show('管理密钥');
+  await p.reload();
+  await show('用个人 API Key 启用 DeepSeek');
+  assert.equal(calls.length, 5);
+  await p.addInitScript(() => {
+    Object.defineProperty(window, 'indexedDB', { get() { throw new DOMException('Blocked', 'SecurityError'); } });
+  });
+  await p.goto(origin + '/#/settings');
+  await p.reload();
+  await show('无法读取浏览器存储');
+  await p.getByLabel('DeepSeek API Key').fill(token);
+  await click('本次启用');
+  await show('仅本次启用');
+  await click('删除密钥');
+  await p.getByLabel('DeepSeek API Key').waitFor();
+  assert.equal(calls.length, 5);
   assert.deepEqual(errors, []);
   console.log(
-    'PASS DeepSeek mock · cancelled consent 0, context 1, planner 3, article 1, saved cards 2, external requests 0',
+    'PASS DeepSeek mock · persistence, cross-tab delete, blocked storage, temporary mode, cancelled consent 0, context 1, planner 3, article 1, saved cards 2, external requests 0',
   );
 } finally {
   await browser?.close();

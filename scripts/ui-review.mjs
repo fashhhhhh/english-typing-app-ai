@@ -46,11 +46,39 @@ try {
       run.screens.push({ name, ...size });
       if (width === 375 || width === 1366) {
         await p.evaluate(() => window.scrollTo(0, 0));
-        await p.screenshot({ path: out + width + '-' + name + '.png', fullPage: true, animations: 'disabled' });
+        const area = name === 'compact' ? { clip: { x: 0, y: 0, width, height: 315 } } : { fullPage: true };
+        await p.screenshot({ path: out + width + '-' + name + '.png', ...area, animations: 'disabled' });
       }
     };
     await go('practice');
     await snapshot('home', '[data-testid=word-display]');
+    if (mobile) {
+      await p.locator('[data-testid=word-display]').tap();
+      await p.evaluate(() => {
+        Object.defineProperty(visualViewport, 'height', { configurable: true, value: 315 });
+        visualViewport.dispatchEvent(new Event('resize'));
+      });
+      await snapshot('compact', '[data-keyboard-open=true]');
+      await p.getByLabel('收起键盘').click();
+      await p.evaluate(() => {
+        delete visualViewport.height;
+        visualViewport.dispatchEvent(new Event('resize'));
+      });
+    }
+    await p.getByRole('button', { name: '练习设置', exact: true }).click();
+    await p.getByLabel('每组词数').fill('7');
+    await p.getByRole('switch', { name: '按键音效' }).click();
+    await click('完成');
+    await p.getByText('1 / 7', { exact: true }).waitFor();
+    await click('默写');
+    await click('查看答案');
+    await click('跟打');
+    const word = await p.locator('[data-testid=word-display]').textContent();
+    await p.keyboard.type(word);
+    // Revealing the first answer schedules one delayed retry.
+    await p.getByText('2 / 8', { exact: true }).waitFor();
+    await p.keyboard.press('Escape');
+    await click('继续练习');
     if (width < 768) {
       await p.getByLabel('打开菜单').click();
       await p.getByRole('dialog').getByLabel('文章练习').click();
@@ -110,6 +138,9 @@ try {
     await click('初级');
     await click('显示全部文章');
     assert.equal(await p.locator('article').count(), 3);
+    await go('articles/after-twenty-years');
+    await snapshot('article', '.article-session');
+    await go('articles');
     await p.locator('a[href="#/context/after-twenty-years"]').click();
     await p.locator('.study-choice').first().click();
     await snapshot('evidence', 'main [role=status]');
@@ -137,7 +168,11 @@ try {
     await go('stats');
     await snapshot('stats', 'main details');
     await go('settings');
-    await snapshot('settings', 'main h1');
+    await snapshot('settings', '#deepseek-key');
+    await click('练习偏好');
+    await snapshot('preferences', 'main select');
+    await click('数据管理');
+    await snapshot('backup', 'main section');
     await go('corpus');
     await snapshot('corpus', 'main h1');
     assert.deepEqual(failures, []);

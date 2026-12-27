@@ -99,8 +99,8 @@ export default function WordPanel({
         </button>
       )}
       {(!hidden || showAnswer || (listening && compact)) && (
-        <button onClick={onSpeak} title="朗读单词（Ctrl + J）" aria-label="朗读单词" className="ui-control ui-control-outline ui-icon-control">
-          <Volume2 size={16} aria-hidden />
+        <button onClick={onSpeak} title="朗读单词（Ctrl + J）" aria-label="朗读单词" className="ui-control rounded-full bg-ui-accent-soft text-ui-accent ui-icon-control">
+          <Volume2 size={19} aria-hidden />
         </button>
       )}
       {onHideKeyboard && (
@@ -124,7 +124,7 @@ export default function WordPanel({
         {!infinite && <ChapterProgress progress={snapshot.stats.progress} />}
       </header>
 
-      <div className={`flex min-w-0 flex-col items-center justify-center ${compact ? 'gap-1.5 py-1' : 'min-h-[10.25rem] gap-3 py-6 sm:min-h-[16rem] sm:gap-4'}`}>
+      <div className={`flex min-w-0 flex-col items-center justify-center ${compact ? 'gap-1.5 py-1' : 'min-h-[10.25rem] gap-3 py-6 sm:min-h-[clamp(15rem,34vh,23rem)] sm:gap-4'}`}>
         {listening && !showAnswer && !compact && (
           <button className="ui-control bg-ui-accent-soft text-ui-accent" onClick={onSpeak}>
             <Volume2 size={18} aria-hidden /> 播放发音

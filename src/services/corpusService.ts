@@ -188,6 +188,9 @@ export function getDueWrongItems(storage: StorageProvider, mode: PracticeMode): 
     .sort((a, b) => a.nextReviewAt - b.nextReviewAt);
 }
 
+// Built-in pools are reused between rounds. Custom imports get a fresh array.
+const queueClues = new WeakMap<WordEntry[], Map<string, string>>();
+
 /** 到期复习优先，其次为未接触的新词。无限模式先走完一轮再重复。 */
 export async function buildMixedQueue(
   mode: PracticeMode,
@@ -199,27 +202,45 @@ export async function buildMixedQueue(
   const pool = await getWordsByLevel(level, storage);
   const progress = new Map(storage.getProgress().map(p => [p.target.toLowerCase(), p]));
   const due = new Map(getDueWrongItems(storage, mode).map(w => [w.target.toLowerCase(), w.nextReviewAt]));
-  const clues = clueMap(pool);
-  const ready: Question[] = [], fresh: Question[] = [], familiar: Question[] = [], later: Question[] = [];
+  let clues = queueClues.get(pool);
+  if (!clues) {
+    clues = clueMap(pool);
+    queueClues.set(pool, clues);
+  }
+  const ready: WordEntry[] = [], fresh: WordEntry[] = [], familiar: WordEntry[] = [], later: WordEntry[] = [];
   const now = Date.now();
-  for (const [target, label] of pool) {
-    const key = target.toLowerCase();
+  for (const entry of pool) {
+    const key = entry[0].toLowerCase();
     if (exclude.has(key)) continue;
     const item = progress.get(key);
     const reviewAt = due.get(key) ?? item?.due;
-    const review = reviewAt !== undefined && reviewAt <= now;
-    const entry = { target, label, review, clue: clues.get(key) };
-    if (review) {
+    if (reviewAt !== undefined && reviewAt <= now) {
       due.set(key, reviewAt);
       ready.push(entry);
     } else if (!item) fresh.push(entry);
     else if (item.stage === 0 && item.due === undefined) familiar.push(entry);
     else later.push(entry);
   }
-  ready.sort((a, b) => due.get(a.target.toLowerCase())! - due.get(b.target.toLowerCase())!);
+  ready.sort(([a], [b]) => due.get(a.toLowerCase())! - due.get(b.toLowerCase())!);
   const limit = Math.ceil(count / 2);
-  return shuffle([...ready.slice(0, limit), ...shuffle(fresh), ...ready.slice(limit),
-    ...shuffle(familiar), ...shuffle(later)].slice(0, count));
+  const selected = ready.slice(0, limit);
+  // Sample without replacement. Only shuffle as many entries as this round needs.
+  function fill(group: WordEntry[]) {
+    while (selected.length < count && group.length) {
+      const i = Math.floor(Math.random() * group.length);
+      selected.push(group[i]);
+      group[i] = group[group.length - 1];
+      group.pop();
+    }
+  }
+  fill(fresh);
+  selected.push(...ready.slice(limit, limit + count - selected.length));
+  fill(familiar);
+  fill(later);
+  return shuffle(selected).map(([target, label]) => {
+    const key = target.toLowerCase();
+    return { target, label, review: due.has(key), clue: clues.get(key) };
+  });
 }
 
 export function levelName(levelId: string): string {

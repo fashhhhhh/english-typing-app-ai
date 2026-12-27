@@ -23,7 +23,8 @@ import { useStorage } from '../storage/StorageContext';
 import { observe } from '../context/report';
 import { Permission } from '../context/Permission';
 import Preview from '../context/Preview';
-import { Options, useDictionary, useGeneration, WordPicker } from './StudioPage';
+import { useDictionary, useGeneration } from '../context/useGeneration';
+import { Options, WordPicker } from '../context/GenerationFields';
 
 const shortcuts = [
   {

@@ -1,5 +1,5 @@
-import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { KeyboardOff, Pause, Play, RefreshCw, SkipForward, Square } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { KeyboardOff, Pause, Play, SkipForward, Square } from 'lucide-react';
 import PauseOverlay from '../../components/PauseOverlay';
 import WordPanel from '../../components/WordPanel';
 import SpeedBar from '../../components/SpeedBar';
@@ -35,8 +35,6 @@ interface PracticeSessionProps {
   fetchMore?: (exclude: Set<string>) => Promise<FollowWord[]>;
   /** 整章完成 / 手动结束 */
   onComplete: (result: FollowResult) => void;
-  onRestart: () => void;
-  mobileOptions: ReactNode;
 }
 
 export default function PracticeSession({
@@ -48,8 +46,6 @@ export default function PracticeSession({
   autoSpeak,
   fetchMore,
   onComplete,
-  onRestart,
-  mobileOptions,
 }: PracticeSessionProps) {
   const [answerIndex, setAnswerIndex] = useState<number | null>(null);
   const [seen] = useState(() => new Set(initialWords.map(w => w.word.toLowerCase())));
@@ -185,7 +181,7 @@ export default function PracticeSession({
       }}
       data-immersive={preferences.immersive && snapshot.started && !inputFrozen}
       data-keyboard-open={keyboardOpen}
-      className={`relative grid w-full items-start ${keyboardOpen ? 'gap-1.5' : 'gap-4 xl:grid-cols-[minmax(0,1fr)_15rem] xl:gap-5'}`}
+      className={`relative grid w-full items-start ${keyboardOpen ? 'gap-1.5' : 'gap-4'}`}
     >
       {isTouch && <TypingPad inputRef={inputRef} />}
 
@@ -214,56 +210,46 @@ export default function PracticeSession({
             onHideKeyboard={shortViewport ? () => inputRef.current?.blur() : undefined}
           />
         </div>
-        <div className="flex flex-wrap justify-end gap-2">
-          {keyboardOpen && !shortViewport && (
-            <button onClick={() => inputRef.current?.blur()} aria-label="收起键盘" className="ui-control ui-control-outline ui-icon-control mr-auto">
-              <KeyboardOff size={17} aria-hidden />
-            </button>
-          )}
-          {!keyboardOpen && (
-            <div className="mr-auto flex items-center gap-2 sm:hidden">
-              <button
-                onClick={onRestart}
-                title={infinite ? '换一批' : '下一组'}
-                aria-label={infinite ? '换一批' : '下一组'}
-                className="ui-control ui-control-outline ui-icon-control"
-              >
-                <RefreshCw size={15} aria-hidden />
+        <div className="round-controls">
+          {!shortViewport && <SpeedBar stats={snapshot.stats} compact={keyboardOpen} inline />}
+          <div className="flex items-center justify-end gap-2">
+            {keyboardOpen && !shortViewport && (
+              <button onClick={() => inputRef.current?.blur()} aria-label="收起键盘" className="ui-control ui-control-outline ui-icon-control mr-auto">
+                <KeyboardOff size={17} aria-hidden />
               </button>
-              {mobileOptions}
-            </div>
-          )}
-          <button
-            aria-label="跳过本词"
-            title="跳过并加入待巩固"
-            onClick={() => skipWord('next')}
-            disabled={inputFrozen}
-            className="ui-control ui-control-outline w-11 px-0 sm:w-auto sm:px-3"
-          >
-            <SkipForward size={15} aria-hidden /><span className="hidden sm:inline">跳过</span>
-          </button>
-          <button
-            onClick={() => {
-              const resuming = snapshot.paused;
-              togglePause();
-              if (resuming) focus();
-            }}
-            disabled={!snapshot.started || snapshot.finished}
-            title={snapshot.paused ? '继续练习（Esc）' : '暂停练习（Esc）'}
-            className="ui-control ui-control-outline max-[430px]:w-11 max-[430px]:px-0"
-          >
-            {snapshot.paused ? <Play size={14} aria-hidden /> : <Pause size={14} aria-hidden />}
-            <span className="max-[430px]:sr-only">{snapshot.paused ? '继续' : '暂停'}</span>
-          </button>
-          <button
-            onClick={finishEarly}
-            disabled={!snapshot.started || snapshot.finished}
-            title="随时结束本组并结算成绩"
-            className="ui-control ui-control-outline max-[359px]:px-2"
-          >
-            <Square size={13} aria-hidden />
-            <span><span className="max-[359px]:sr-only">结束并</span>结算</span>
-          </button>
+            )}
+            <button
+              aria-label="跳过本词"
+              title="跳过并加入待巩固"
+              onClick={() => skipWord('next')}
+              disabled={inputFrozen}
+              className="ui-control ui-control-outline px-2.5 sm:px-3"
+            >
+              <SkipForward size={15} aria-hidden /><span>跳过</span>
+            </button>
+            <button
+              onClick={() => {
+                const resuming = snapshot.paused;
+                togglePause();
+                if (resuming) focus();
+              }}
+              disabled={!snapshot.started || snapshot.finished}
+              title={snapshot.paused ? '继续练习（Esc）' : '暂停练习（Esc）'}
+              className="ui-control ui-control-outline px-2.5 sm:px-3"
+            >
+              {snapshot.paused ? <Play size={14} aria-hidden /> : <Pause size={14} aria-hidden />}
+              <span>{snapshot.paused ? '继续' : '暂停'}</span>
+            </button>
+            <button
+              onClick={finishEarly}
+              disabled={!snapshot.started || snapshot.finished}
+              title="随时结束本组并结算成绩"
+              className="ui-control ui-control-outline max-[359px]:px-2"
+            >
+              <Square size={13} aria-hidden />
+              <span>结算</span>
+            </button>
+          </div>
         </div>
         {loadFailed && !snapshot.finished && (
           <p className="text-sm text-ui-muted" role="status">
@@ -271,20 +257,6 @@ export default function PracticeSession({
           </p>
         )}
       </div>
-
-      {!shortViewport && <div className="practice-stats grid min-w-0 content-start gap-4">
-        <SpeedBar stats={snapshot.stats} compact={keyboardOpen} panel />
-        {!isTouch && !keyboardOpen && (
-          <section aria-label="键盘快捷键" className="hidden rounded-2xl border border-ui-border bg-ui-subtle p-4 text-xs text-ui-muted xl:block">
-            <h2 className="mb-3 text-sm font-semibold text-ui-ink">键盘快捷键</h2>
-            <ul className="grid gap-2.5">
-              <li className="flex items-center justify-between gap-2"><span>暂停 / 继续</span><kbd className="rounded-md border border-ui-border bg-ui-surface px-1.5 py-0.5">Esc</kbd></li>
-              {(!hidden || mode === 'listen') && <li className="flex items-center justify-between gap-2"><span>朗读单词</span><kbd className="rounded-md border border-ui-border bg-ui-surface px-1.5 py-0.5">Ctrl + J</kbd></li>}
-              <li className="flex items-center justify-between gap-2"><span>切换单词</span><kbd className="rounded-md border border-ui-border bg-ui-surface px-1.5 py-0.5">Ctrl + Shift + ←/→</kbd></li>
-            </ul>
-          </section>
-        )}
-      </div>}
 
       {/* 暂停浮层 */}
       {!frozen && !snapshot.finished && snapshot.paused && (
